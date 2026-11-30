@@ -155,3 +155,19 @@ test_that("two sources, one missing a column: errors on rbind", {
     regexp = "numbers of columns of arguments do not match"
   )
 })
+
+test_that("tags: origin is Predecessor, method is taken from base domain", {
+  comp <- mighty.component::get_test_component(
+    component = "mighty_init_domain.mustache",
+    params = list(
+      domain = "adlb",
+      keep_vars = c("USUBJID", "LBTESTCD", "LBSTRESN"),
+      source_domain_rbind = "LB",
+      src_mutations = list()
+    ),
+    check_coverage = FALSE
+  )
+
+  expect_equal(comp$origin, "Predecessor")
+  expect_equal(comp$method, "Taken as is from the base domain(s)")
+})

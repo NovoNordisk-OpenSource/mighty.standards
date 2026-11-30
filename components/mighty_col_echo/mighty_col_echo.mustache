@@ -5,8 +5,8 @@
 #'   parameters are written to `component.with` by `populate_sparse()` in
 #'   {mighty.metadata}.
 #' @type column
-#' @origin Not Available
-#' @method Not applicable
+#' @origin Predecessor
+#' @method {{{source_domain}}}.{{{source_column}}}
 #' @param domain Character string. Name of the current domain being created; the left-hand side of the join, whose row count is kept (e.g. `"ADAE"`). The join stops with an error when a row in `domain` matches more than one row in `source_domain`.
 #' @param column Character string. Name of the new column in `domain` (e.g. `"AGE"`).
 #' @param source_domain Character string. Name of the domain to join from (e.g. `"ADSL"`).
