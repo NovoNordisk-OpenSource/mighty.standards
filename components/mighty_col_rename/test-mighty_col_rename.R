@@ -1,10 +1,10 @@
-test_that("replaces source_var with rename_var in place and drops source_var", {
+test_that("replaces source_column with column in place and drops source_column", {
   comp <- mighty.component::get_test_component(
     component = "mighty_col_rename.mustache",
     params = list(
       domain = "adlb",
-      rename_var = "SRCSEQ",
-      source_var = "LBSEQ"
+      column = "SRCSEQ",
+      source_column = "LBSEQ"
     )
   )
 
@@ -27,15 +27,15 @@ test_that("replaces source_var with rename_var in place and drops source_var", {
   expect_equal(result, expected)
 })
 
-test_that("existing rename_var column: errors on duplicate names", {
-  # mighty does not select rename_var into the domain before this component runs;
+test_that("existing column: errors on duplicate names", {
+  # mighty does not select column into the domain before this component runs;
   # this test records the template's behavior if it ever does
   comp <- mighty.component::get_test_component(
     component = "mighty_col_rename.mustache",
     params = list(
       domain = "adlb",
-      rename_var = "SRCSEQ",
-      source_var = "LBSEQ"
+      column = "SRCSEQ",
+      source_column = "LBSEQ"
     ),
     check_coverage = FALSE
   )
@@ -53,13 +53,13 @@ test_that("existing rename_var column: errors on duplicate names", {
   )
 })
 
-test_that("missing source_var: errors instead of silently dropping rename_var", {
+test_that("missing source_column: errors instead of silently dropping column", {
   comp <- mighty.component::get_test_component(
     component = "mighty_col_rename.mustache",
     params = list(
       domain = "adlb",
-      rename_var = "SRCSEQ",
-      source_var = "LBSEQ"
+      column = "SRCSEQ",
+      source_column = "LBSEQ"
     ),
     check_coverage = FALSE
   )
@@ -76,3 +76,13 @@ test_that("missing source_var: errors instead of silently dropping rename_var", 
   )
 })
 
+test_that("tags: column type, depends on source column, outputs column", {
+  comp <- mighty.component::get_test_component(
+    component = "mighty_col_rename.mustache",
+    params = list(domain = "adlb", column = "SRCSEQ", source_column = "LBSEQ"),
+    check_coverage = FALSE
+  )
+  expect_equal(comp$type, "column")
+  expect_equal(comp$depends, data.frame(domain = "adlb", column = "LBSEQ"))
+  expect_equal(comp$outputs, "SRCSEQ")
+})
