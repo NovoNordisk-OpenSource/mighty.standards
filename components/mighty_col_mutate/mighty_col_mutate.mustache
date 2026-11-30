@@ -1,12 +1,16 @@
 #' @title Copy column
 #' @description Copies values from an existing column into a new column using
-#'   `dplyr::mutate()`. Used when the source column is also retained in the
-#'   output; see `mighty_col_rename` when the source column should be replaced.
-#' @type internal
+#'   `dplyr::mutate()`. Used for predecessors from the current domain, and from
+#'   the single base domain when the source column is also kept in the domain;
+#'   see `mighty_col_rename` otherwise. The parameters are written to
+#'   `component.with` by `populate_sparse()` in {mighty.metadata}.
+#' @type column
 #' @origin Not Available
 #' @method Not applicable
-#' @param domain Character string. Name of the dataset being modified (e.g. `"ADLB"`).
-#' @param rename_var Character string. Name of the new column to create (e.g. `"AVAL"`).
-#' @param source_var Character string. Name of the existing column to copy from (e.g. `"LBSTRESN"`).
+#' @param domain Character string. Name of the current domain being created (e.g. `"ADLB"`).
+#' @param column Character string. Name of the new column to create (e.g. `"AVAL"`).
+#' @param source_column Character string. Name of the existing column to copy from (e.g. `"LBSTRESN"`).
+#' @depends {{{domain}}} {{{source_column}}}
+#' @outputs {{{column}}}
 #' @code
-{{{domain}}} <- {{{domain}}} |> dplyr::mutate({{{rename_var}}} = {{{source_var}}})
+{{{domain}}} <- {{{domain}}} |> dplyr::mutate({{{column}}} = {{{source_column}}})
