@@ -1,4 +1,4 @@
-test_that("copies source_column into a new column at the end and keeps source_column", {
+test_that("copies source_column into a new last column, keeps source", {
   comp <- mighty.component::get_test_component(
     component = "mighty_col_mutate.mustache",
     params = list(
@@ -28,7 +28,7 @@ test_that("copies source_column into a new column at the end and keeps source_co
   expect_equal(result, expected)
 })
 
-test_that("does not protect against an existing column: it is overwritten in place", {
+test_that("existing column is overwritten in place", {
   comp <- mighty.component::get_test_component(
     component = "mighty_col_mutate.mustache",
     params = list(

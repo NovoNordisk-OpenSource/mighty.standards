@@ -132,7 +132,7 @@ test_that("duplicate key in source_domain raises many-to-one error", {
   )
 })
 
-test_that("rename when domain already contains source_column keeps existing column", {
+test_that("rename: existing source_column in domain is kept", {
   comp <- mighty.component::get_test_component(
     component = "mighty_col_echo.mustache",
     params = list(
