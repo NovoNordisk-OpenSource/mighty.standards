@@ -1,4 +1,4 @@
-test_that("replaces source_column with column in place and drops source_column", {
+test_that("renames source_column to column in place", {
   comp <- mighty.component::get_test_component(
     component = "mighty_col_rename.mustache",
     params = list(
