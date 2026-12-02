@@ -67,3 +67,13 @@ test_that("tags: column type, depends on source column, outputs column", {
   expect_equal(comp$depends, data.frame(domain = "adlb", column = "LBSTRESN"))
   expect_equal(comp$outputs, "AVAL")
 })
+
+test_that("tags: origin is Predecessor, method is the source reference", {
+  comp <- mighty.component::get_test_component(
+    component = "mighty_col_mutate.mustache",
+    params = list(domain = "adlb", column = "AVAL", source_column = "LBSTRESN"),
+    check_coverage = FALSE
+  )
+  expect_equal(comp$origin, "Predecessor")
+  expect_equal(comp$method, "adlb.LBSTRESN")
+})

@@ -184,3 +184,20 @@ test_that("tags: column type, depends on source column, outputs column", {
   expect_equal(comp$depends, data.frame(domain = "adsl", column = "SEX"))
   expect_equal(comp$outputs, "GENDER")
 })
+
+test_that("tags: origin is Predecessor, method is the source reference", {
+  comp <- mighty.component::get_test_component(
+    component = "mighty_col_echo.mustache",
+    params = list(
+      domain = "adae",
+      column = "GENDER",
+      source_domain = "adsl",
+      source_column = "SEX",
+      by = c("STUDYID", "USUBJID")
+    ),
+    check_coverage = FALSE
+  )
+
+  expect_equal(comp$origin, "Predecessor")
+  expect_equal(comp$method, "adsl.SEX")
+})
