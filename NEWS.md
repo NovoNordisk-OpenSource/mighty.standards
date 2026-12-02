@@ -12,6 +12,8 @@
     `@type internal`.
   * need a {mighty} that renders them from `component.with`
     (NovoNordisk-OpenSource/mighty#103).
+* `mighty_col_echo`, `mighty_col_mutate`, `mighty_col_rename` and
+  `mighty_init_domain` have real `@origin` and `@method` tags (#75).
 
 # mighty.standards 0.1.0
 
