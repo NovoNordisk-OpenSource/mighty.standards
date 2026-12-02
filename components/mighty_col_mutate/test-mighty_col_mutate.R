@@ -1,10 +1,10 @@
-test_that("copies source_var into a new rename_var column at the end and keeps source_var", {
+test_that("copies source_column into a new last column, keeps source", {
   comp <- mighty.component::get_test_component(
     component = "mighty_col_mutate.mustache",
     params = list(
       domain = "adlb",
-      rename_var = "AVAL",
-      source_var = "LBSTRESN"
+      column = "AVAL",
+      source_column = "LBSTRESN"
     )
   )
 
@@ -28,13 +28,13 @@ test_that("copies source_var into a new rename_var column at the end and keeps s
   expect_equal(result, expected)
 })
 
-test_that("does not protect against an existing rename_var column: it is overwritten in place", {
+test_that("existing column is overwritten in place", {
   comp <- mighty.component::get_test_component(
     component = "mighty_col_mutate.mustache",
     params = list(
       domain = "adlb",
-      rename_var = "AVAL",
-      source_var = "LBSTRESN"
+      column = "AVAL",
+      source_column = "LBSTRESN"
     )
   )
 
@@ -55,4 +55,15 @@ test_that("does not protect against an existing rename_var column: it is overwri
   )
 
   expect_equal(result, expected)
+})
+
+test_that("tags: column type, depends on source column, outputs column", {
+  comp <- mighty.component::get_test_component(
+    component = "mighty_col_mutate.mustache",
+    params = list(domain = "adlb", column = "AVAL", source_column = "LBSTRESN"),
+    check_coverage = FALSE
+  )
+  expect_equal(comp$type, "column")
+  expect_equal(comp$depends, data.frame(domain = "adlb", column = "LBSTRESN"))
+  expect_equal(comp$outputs, "AVAL")
 })

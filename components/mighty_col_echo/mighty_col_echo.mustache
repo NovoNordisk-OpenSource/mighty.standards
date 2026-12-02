@@ -1,23 +1,24 @@
 #' @title Echo column from another domain
-#' @description Brings a column from another domain into the current dataset
-#'   via a `dplyr::left_join()`. Used when `method:` in the YAML specification
-#'   uses dot notation (e.g. `ADSL.SEX`) to reference a cross-domain variable.
-#' @type internal
+#' @description Brings a column from another domain into the current domain
+#'   via `dplyr::left_join()`. Used for predecessors `SOURCE.COLUMN` where
+#'   `SOURCE` is neither the current domain nor its single base domain. The
+#'   parameters are written to `component.with` by `populate_sparse()` in
+#'   {mighty.metadata}.
+#' @type column
 #' @origin Not Available
 #' @method Not applicable
-#' @param domain Character string. Name of the primary dataset being modified; the left-hand side of the join, whose row count is kept (e.g. `"ADLB"`). The join stops with an error when a row in `domain` matches more than one row in `join_dataset`.
-#' @param join_dataset Character string. Name of the dataset to look up from; the right-hand side of the join (e.g. `"ADSL"`).
-#' @param select_expr Character vector. Column names to select from `join_dataset` before joining. Includes both join keys and the variable being added.
-#' @param by_vars Character vector. Column names used as join keys (e.g. `c("STUDYID", "USUBJID")`), used in `dplyr::join_by()`.
-#' @param needs_rename Logical. `TRUE` when the variable name in `join_dataset` differs from the desired output name; applies `dplyr::rename()` to `join_dataset` before the join.
-#' @param output_var Character string. Desired column name in `domain` after the join.
-#' @param var_to_add Character string. Column name as it exists in `join_dataset`, before any renaming. Equal to `output_var` when `needs_rename` is `FALSE`.
+#' @param domain Character string. Name of the current domain being created; the left-hand side of the join, whose row count is kept (e.g. `"ADAE"`). The join stops with an error when a row in `domain` matches more than one row in `source_domain`.
+#' @param column Character string. Name of the new column in `domain` (e.g. `"AGE"`).
+#' @param source_domain Character string. Name of the domain to join from (e.g. `"ADSL"`).
+#' @param source_column Character string. Name of the column in `source_domain` (e.g. `"AGE"`). May differ from `column`; it is then renamed.
+#' @param by Character vector. Keys of `source_domain` used as join keys (e.g. `c("STUDYID", "USUBJID")`), used in `dplyr::select()` and `dplyr::join_by()`.
+#' @depends {{{source_domain}}} {{{source_column}}}
+#' @outputs {{{column}}}
 #' @code
 {{{domain}}} <- {{{domain}}} |>
   dplyr::left_join(
-    {{{join_dataset}}} |>
-      dplyr::select({{{select_expr}}}){{#needs_rename}} |>
-      dplyr::rename({{{output_var}}} = {{{var_to_add}}}){{/needs_rename}},
-    by = dplyr::join_by({{{by_vars}}}),
+    {{{source_domain}}} |>
+      dplyr::select({{{by}}}, {{{column}}} = {{{source_column}}}),
+    by = dplyr::join_by({{{by}}}),
     relationship = "many-to-one"
   )

@@ -1,3 +1,10 @@
+# mighty.standards (development version)
+
+* `mighty_col_echo`, `mighty_col_rename` and `mighty_col_mutate` now take the
+  parameters that mighty.metadata writes to `component.with`
+  (NovoNordisk-OpenSource/mighty.metadata#115), and are `@type column`
+  (breaking change) (#74).
+
 # mighty.standards 0.1.0
 
 * Initial release (#13).

@@ -1,14 +1,12 @@
-test_that("no rename: matches lookup data and keeps domain row count", {
+test_that("no rename: matches source data and keeps domain row count", {
   comp <- mighty.component::get_test_component(
     component = "mighty_col_echo.mustache",
     params = list(
       domain = "adlb",
-      join_dataset = "adsl",
-      select_expr = c("USUBJID", "SEX"),
-      by_vars = "USUBJID",
-      needs_rename = FALSE,
-      output_var = "SEX",
-      var_to_add = "SEX"
+      column = "SEX",
+      source_domain = "adsl",
+      source_column = "SEX",
+      by = "USUBJID"
     )
   )
 
@@ -36,17 +34,15 @@ test_that("no rename: matches lookup data and keeps domain row count", {
   expect_equal(result, expected)
 })
 
-test_that("rename: output_var is added and var_to_add is absent in result", {
+test_that("rename: column is added and source_column is absent in result", {
   comp <- mighty.component::get_test_component(
     component = "mighty_col_echo.mustache",
     params = list(
       domain = "adlb",
-      join_dataset = "adsl",
-      select_expr = c("USUBJID", "SEX"),
-      by_vars = "USUBJID",
-      needs_rename = TRUE,
-      output_var = "GENDER",
-      var_to_add = "SEX"
+      column = "GENDER",
+      source_domain = "adsl",
+      source_column = "SEX",
+      by = "USUBJID"
     )
   )
 
@@ -76,12 +72,10 @@ test_that("two join keys: unmatched rows on second key receive NA", {
     component = "mighty_col_echo.mustache",
     params = list(
       domain = "adlb",
-      join_dataset = "adsl",
-      select_expr = c("STUDYID", "USUBJID", "SEX"),
-      by_vars = c("STUDYID", "USUBJID"),
-      needs_rename = FALSE,
-      output_var = "SEX",
-      var_to_add = "SEX"
+      column = "SEX",
+      source_domain = "adsl",
+      source_column = "SEX",
+      by = c("STUDYID", "USUBJID")
     )
   )
 
@@ -109,17 +103,15 @@ test_that("two join keys: unmatched rows on second key receive NA", {
   expect_equal(result, expected)
 })
 
-test_that("duplicate key in join_dataset raises many-to-one error", {
+test_that("duplicate key in source_domain raises many-to-one error", {
   comp <- mighty.component::get_test_component(
     component = "mighty_col_echo.mustache",
     params = list(
       domain = "adlb",
-      join_dataset = "adsl",
-      select_expr = c("USUBJID", "SEX"),
-      by_vars = "USUBJID",
-      needs_rename = FALSE,
-      output_var = "SEX",
-      var_to_add = "SEX"
+      column = "SEX",
+      source_domain = "adsl",
+      source_column = "SEX",
+      by = "USUBJID"
     ),
     check_coverage = FALSE
   )
@@ -140,17 +132,15 @@ test_that("duplicate key in join_dataset raises many-to-one error", {
   )
 })
 
-test_that("rename when domain already contains var_to_add keeps existing column", {
+test_that("rename: existing source_column in domain is kept", {
   comp <- mighty.component::get_test_component(
     component = "mighty_col_echo.mustache",
     params = list(
       domain = "adlb",
-      join_dataset = "adsl",
-      select_expr = c("USUBJID", "SEX"),
-      by_vars = "USUBJID",
-      needs_rename = TRUE,
-      output_var = "GENDER",
-      var_to_add = "SEX"
+      column = "GENDER",
+      source_domain = "adsl",
+      source_column = "SEX",
+      by = "USUBJID"
     )
   )
 
@@ -175,4 +165,22 @@ test_that("rename when domain already contains var_to_add keeps existing column"
   )
 
   expect_equal(result, expected)
+})
+
+test_that("tags: column type, depends on source column, outputs column", {
+  comp <- mighty.component::get_test_component(
+    component = "mighty_col_echo.mustache",
+    params = list(
+      domain = "adae",
+      column = "GENDER",
+      source_domain = "adsl",
+      source_column = "SEX",
+      by = c("STUDYID", "USUBJID")
+    ),
+    check_coverage = FALSE
+  )
+
+  expect_equal(comp$type, "column")
+  expect_equal(comp$depends, data.frame(domain = "adsl", column = "SEX"))
+  expect_equal(comp$outputs, "GENDER")
 })
