@@ -4,6 +4,8 @@
   parameters that mighty.metadata writes to `component.with`
   (NovoNordisk-OpenSource/mighty.metadata#115), and are `@type column`
   (breaking change) (#74).
+* `mighty_col_echo`, `mighty_col_mutate`, `mighty_col_rename` and
+  `mighty_init_domain` have real `@origin` and `@method` tags (#75).
 
 # mighty.standards 0.1.0
 
