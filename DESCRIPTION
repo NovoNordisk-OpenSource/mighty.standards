@@ -1,13 +1,14 @@
 Package: mighty.standards
 Title: Standard Components for the Mighty Framework
-Version: 0.1.0.9001
+Version: 0.1.0.9002
 Description: Standard components for the mighty framework.
 License: Apache License (>= 2)
 Encoding: UTF-8
 Imports:
     admiral,
     connector,
-    dplyr (>= 1.1.1)
+    dplyr (>= 1.1.1),
+    rlang
 Suggests:
     covr,
     mighty.component (>= 0.2.0),

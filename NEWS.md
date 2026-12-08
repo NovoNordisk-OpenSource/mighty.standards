@@ -6,6 +6,8 @@
   (breaking change) (#74).
 * `mighty_col_echo`, `mighty_col_mutate`, `mighty_col_rename` and
   `mighty_init_domain` have real `@origin` and `@method` tags (#75).
+* New component `mighty_merge_supp`: join a supplemental qualifier from one or
+  more SUPP-- data sets, e.g. `SUPPDM.QVAL where QNAM="EFFICACY"` (#76).
 
 # mighty.standards 0.1.0
 
