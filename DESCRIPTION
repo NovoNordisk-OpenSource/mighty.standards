@@ -7,7 +7,8 @@ Encoding: UTF-8
 Imports:
     admiral,
     connector,
-    dplyr (>= 1.1.1)
+    dplyr (>= 1.1.1),
+    rlang
 Suggests:
     covr,
     mighty.component (>= 0.2.0),
