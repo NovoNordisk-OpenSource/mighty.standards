@@ -48,6 +48,15 @@ supp <- function(USUBJID, IDVAR, IDVARVAL, QNAM, QVAL, RDOMAIN = "AE") {
   )
 }
 
+# admiral >= 1.6 adds the class `admiral_df` to the output of
+# derive_vars_merged() and keeps the existing classes. Check that the other
+# classes are unchanged, then compare the data with the expected class.
+expect_domain_equal <- function(result, expected) {
+  expect_equal(setdiff(class(result), "admiral_df"), class(expected))
+  class(result) <- class(expected)
+  expect_equal(result, expected)
+}
+
 # Renders the component with `params`, assigns the data sets in `...`, runs
 # the code and returns `domain`. Coverage is checked when the calling test
 # ends, unless `check_coverage = FALSE`.
@@ -88,7 +97,7 @@ test_that("1: numeric IDVAR column matches IDVARVAL as a number", {
     )
   )
 
-  expect_equal(
+  expect_domain_equal(
     result,
     data.frame(
       USUBJID = c("S1", "S1", "S1", "S2"),
@@ -116,7 +125,7 @@ test_that("2: character IDVAR column matches the same text only", {
     )
   )
 
-  expect_equal(
+  expect_domain_equal(
     result,
     data.frame(
       USUBJID = "S1",
@@ -153,7 +162,7 @@ test_that("3: subject-level records join on USUBJID only", {
     )
   )
 
-  expect_equal(
+  expect_domain_equal(
     result,
     data.frame(
       USUBJID = c("S1", "S1", "S1", "S2", "S3"),
@@ -182,7 +191,7 @@ test_that("4: one SUPP record matches several domain records", {
     )
   )
 
-  expect_equal(
+  expect_domain_equal(
     result,
     data.frame(
       USUBJID = "S1",
@@ -211,7 +220,7 @@ test_that("5: missing value in the join column gets no value", {
     )
   )
 
-  expect_equal(
+  expect_domain_equal(
     result,
     data.frame(
       USUBJID = "S1",
@@ -239,7 +248,7 @@ test_that("6: source_domain with zero rows gives a missing character column", {
     )
   )
 
-  expect_equal(
+  expect_domain_equal(
     result,
     data.frame(
       USUBJID = "S1",
@@ -267,7 +276,7 @@ test_that("7: QNAM is matched as text and other QNAM values are ignored", {
     )
   )
 
-  expect_equal(
+  expect_domain_equal(
     result,
     data.frame(
       USUBJID = "S1",
@@ -295,7 +304,7 @@ test_that("8: QVAL is copied without change", {
     )
   )
 
-  expect_equal(
+  expect_domain_equal(
     result,
     data.frame(
       USUBJID = "S1",
@@ -323,7 +332,7 @@ test_that("9: domain with zero rows gets a character column", {
     )
   )
 
-  expect_equal(
+  expect_domain_equal(
     result,
     data.frame(
       USUBJID = character(),
@@ -364,7 +373,7 @@ test_that("10a: two sources are matched by RDOMAIN", {
     suppxv = suppxv
   )
 
-  expect_equal(result, cbind(advs, CLSIG = c("Y", NA, "N", NA)))
+  expect_domain_equal(result, cbind(advs, CLSIG = c("Y", NA, "N", NA)))
 })
 
 test_that("10b: one source in a stacked domain matches its own rows only", {
@@ -374,7 +383,7 @@ test_that("10b: one source in a stacked domain matches its own rows only", {
     suppvs = suppvs
   )
 
-  expect_equal(result, cbind(advs, CLSIG = c("Y", NA, NA, NA)))
+  expect_domain_equal(result, cbind(advs, CLSIG = c("Y", NA, NA, NA)))
 })
 
 test_that("11: domain_var can be a rename of DOMAIN", {
@@ -387,7 +396,7 @@ test_that("11: domain_var can be a rename of DOMAIN", {
     suppxv = suppxv
   )
 
-  expect_equal(result, cbind(advs_srcdom, CLSIG = c("Y", NA, "N", NA)))
+  expect_domain_equal(result, cbind(advs_srcdom, CLSIG = c("Y", NA, "N", NA)))
 })
 
 test_that("12: tags for one subject-level source", {
@@ -463,7 +472,7 @@ test_that("no warnings or messages for input that meets the requirements", {
 
   # Run here, not in the test session, which does not pass on warnings.
   expect_silent(eval(parse(text = comp$code), envir = env))
-  expect_equal(env$advs, cbind(advs, CLSIG = c("Y", NA, "N", NA)))
+  expect_domain_equal(env$advs, cbind(advs, CLSIG = c("Y", NA, "N", NA)))
 })
 
 test_that("clause 7: two records matching one domain record give an error", {
