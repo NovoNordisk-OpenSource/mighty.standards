@@ -16,6 +16,8 @@
   `mighty_init_domain` have `@origin Predecessor` instead of `Not Available`.
   The `mighty_col_*` components also have a `@method` for the source column
   instead of `Not applicable` (#75).
+* New component `mighty_merge_supp`: join a supplemental qualifier from one or
+  more SUPP-- data sets, e.g. `SUPPDM.QVAL where QNAM="EFFICACY"` (#76).
 
 # mighty.standards 0.1.0
 
