@@ -17,7 +17,7 @@ ae_params <- function(...) {
     source_column = "QVAL",
     filter = list(QNAM = "AESOSP"),
     domain_var = "DOMAIN",
-    idvar = c("AESEQ", "AESPID", "AEGRPID")
+    idvar = "AESEQ"
   ) |>
     set_params(...)
 }
@@ -110,7 +110,7 @@ test_that("1: numeric IDVAR column matches IDVARVAL as a number", {
 
 test_that("2: character IDVAR column matches the same text only", {
   result <- run_merge_supp(
-    ae_params(),
+    ae_params(idvar = "AESPID"),
     adae = data.frame(
       USUBJID = "S1",
       DOMAIN = "AE",
@@ -175,7 +175,7 @@ test_that("3: subject-level records join on USUBJID only", {
 
 test_that("4: one SUPP record matches several domain records", {
   result <- run_merge_supp(
-    ae_params(),
+    ae_params(idvar = "AEGRPID"),
     adae = data.frame(
       USUBJID = "S1",
       DOMAIN = "AE",
@@ -261,7 +261,7 @@ test_that("6: source_domain with zero rows gives a missing character column", {
 
 test_that("7: QNAM is matched as text and other QNAM values are ignored", {
   result <- run_merge_supp(
-    ae_params(idvar = "AESEQ"),
+    ae_params(),
     adae = data.frame(
       USUBJID = "S1",
       DOMAIN = "AE",
