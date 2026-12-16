@@ -167,7 +167,7 @@ test_that("rename: existing source_column in domain is kept", {
   expect_equal(result, expected)
 })
 
-test_that("tags: column type, depends on source column, outputs column", {
+test_that("tags: column type, depends on source column and keys, outputs column", {
   comp <- mighty.component::get_test_component(
     component = "mighty_col_echo.mustache",
     params = list(
