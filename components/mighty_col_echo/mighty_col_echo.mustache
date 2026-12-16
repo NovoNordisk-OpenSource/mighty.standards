@@ -13,6 +13,10 @@
 #' @param source_column Character string. Name of the column in `source_domain` (e.g. `"AGE"`). May differ from `column`; it is then renamed.
 #' @param by Character vector. Keys of `source_domain` used as join keys (e.g. `c("STUDYID", "USUBJID")`), used in `dplyr::select()` and `dplyr::join_by()`.
 #' @depends {{{source_domain}}} {{{source_column}}}
+{{#by}}
+#' @depends {{{domain}}} {{{.}}}
+#' @depends {{{source_domain}}} {{{.}}}
+{{/by}}
 #' @outputs {{{column}}}
 #' @code
 {{{domain}}} <- {{{domain}}} |>
