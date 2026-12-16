@@ -181,6 +181,12 @@ test_that("tags: column type, depends on source column, outputs column", {
   )
 
   expect_equal(comp$type, "column")
-  expect_equal(comp$depends, data.frame(domain = "adsl", column = "SEX"))
+  expect_equal(
+    comp$depends,
+    data.frame(
+      domain = c("adsl", "adae", "adsl", "adae", "adsl"),
+      column = c("SEX", "STUDYID", "STUDYID", "USUBJID", "USUBJID")
+    )
+  )
   expect_equal(comp$outputs, "GENDER")
 })
