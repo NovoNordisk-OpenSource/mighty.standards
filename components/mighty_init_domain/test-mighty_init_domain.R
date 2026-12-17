@@ -156,7 +156,7 @@ test_that("two sources, one missing a column: errors on rbind", {
   )
 })
 
-test_that("tags: origin is Predecessor, method is taken from base domain", {
+test_that("tags: origin is Predecessor, method is not applicable", {
   comp <- mighty.component::get_test_component(
     component = "mighty_init_domain.mustache",
     params = list(
