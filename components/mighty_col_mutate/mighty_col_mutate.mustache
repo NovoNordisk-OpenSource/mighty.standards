@@ -1,9 +1,12 @@
 #' @title Copy column
-#' @description Copies values from an existing column into a new column using
-#'   `dplyr::mutate()`. Used for predecessors from the current domain, and from
-#'   the single base domain when the source column is also kept in the domain;
-#'   see `mighty_col_rename` otherwise. The parameters are written to
-#'   `component.with` by `populate_sparse()` in {mighty.metadata}.
+#' @description **Internal mighty component.** Copies a column into a new
+#'   column with `dplyr::mutate()`; the original column is kept. Used when the
+#'   specification takes a column of the current domain under a new name, or,
+#'   with a single base domain, a base-domain column that is also in the
+#'   specification, for example in ADLB: `id: AVAL`, `method: ADLB.LBSTRESN`.
+#'   Specifications do not refer to this component: it is selected from
+#'   `method` by `mighty.metadata::populate_sparse()`, which sets its parameters.
+#'   See `mighty_col_rename` when the original column is not kept.
 #' @type column
 #' @origin Not Available
 #' @method Not applicable
