@@ -31,8 +31,8 @@
 #' @depends {{{.}}} IDVARVAL
 #' @depends {{{.}}} QNAM
 #' @depends {{{.}}} {{{source_column}}}
-#' @depends {{{.}}} {{{filter.QNAM}}}
 {{/source_domain}}
+#' @expects any({{#source_domain}}{{{.}}}, {{/source_domain}}) QNAM = "{{{filter.QNAM}}}"
 #' @outputs {{{column}}}
 #' @code
 supp <- dplyr::bind_rows({{#source_domain}}{{{.}}}, {{/source_domain}}NULL) |>
