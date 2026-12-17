@@ -1,9 +1,11 @@
 #' @title Echo column from another domain
-#' @description Brings a column from another domain into the current domain
-#'   via `dplyr::left_join()`. Used for predecessors `SOURCE.COLUMN` where
-#'   `SOURCE` is neither the current domain nor its single base domain. The
-#'   parameters are written to `component.with` by `populate_sparse()` in
-#'   {mighty.metadata}.
+#' @description **Internal mighty component.** Adds a column from another
+#'   domain to the current domain with `dplyr::left_join()`. Rows without a
+#'   match in the other domain get `NA`. Used when the specification takes the
+#'   column from a domain other than the current domain or its only base
+#'   domain, for example in ADAE: `id: AGE`, `method: ADSL.AGE`.
+#'   Specifications do not refer to this component: it is selected from
+#'   `method` by `mighty.metadata::populate_sparse()`, which sets its parameters.
 #' @type column
 #' @origin Not Available
 #' @method Not applicable
