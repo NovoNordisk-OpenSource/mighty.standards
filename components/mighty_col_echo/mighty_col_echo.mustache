@@ -13,7 +13,11 @@
 #' @param column Character string. Name of the new column in `domain` (e.g. `"AGE"`).
 #' @param source_domain Character string. Name of the domain to join from (e.g. `"ADSL"`).
 #' @param source_column Character string. Name of the column in `source_domain` (e.g. `"AGE"`). May differ from `column`; it is then renamed.
-#' @param by Character vector. Keys of `source_domain` used as join keys (e.g. `c("STUDYID", "USUBJID")`), used in `dplyr::select()` and `dplyr::join_by()`.
+#' @param by Character vector. Keys of `source_domain` (e.g.
+#'   `c("STUDYID", "USUBJID")`): the `keys` of its specification, or of its
+#'   entry in `external_data` in `_mighty.yml` when the study has no
+#'   specification for it (e.g. SDTM data). Used as join keys, so they must be
+#'   columns of both `domain` and `source_domain`.
 #' @depends {{{source_domain}}} {{{source_column}}}
 {{#by}}
 #' @depends {{{domain}}} {{{.}}}
