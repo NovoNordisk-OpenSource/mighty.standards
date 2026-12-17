@@ -169,5 +169,5 @@ test_that("tags: origin is Predecessor, method is not applicable", {
   )
 
   expect_equal(comp$origin, "Predecessor")
-  expect_equal(comp$method, "Taken as is from the base domain(s)")
+  expect_equal(comp$method, "Not applicable")
 })
