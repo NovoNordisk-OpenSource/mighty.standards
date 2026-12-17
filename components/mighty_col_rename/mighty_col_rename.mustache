@@ -1,10 +1,12 @@
 #' @title Rename column
-#' @description Renames an existing column in-place using `dplyr::rename()`,
-#'   leaving no extra column behind. Used for predecessors `BASE.COLUMN` from
-#'   the single base domain with a different column name, when the source
-#'   column is not kept in the domain; see `mighty_col_mutate` otherwise. The
-#'   parameters are written to `component.with` by `populate_sparse()` in
-#'   {mighty.metadata}.
+#' @description **Internal mighty component.** Renames a column from the base
+#'   domain with `dplyr::rename()`; the original column is not kept. Used when
+#'   the domain has a single base domain and the specification takes a column
+#'   from it under a new name without keeping the original column, for example
+#'   in ADLB: `id: SRCSEQ`, `method: LB.LBSEQ`. Specifications do not refer to
+#'   this component: `mighty.metadata::populate_sparse()` selects it from
+#'   `method` and sets its parameters. See `mighty_col_mutate` when the
+#'   original column is kept.
 #' @type column
 #' @origin Not Available
 #' @method Not applicable
