@@ -2,6 +2,8 @@
 #' @description Combines one or more source datasets by row binding, optionally
 #'   tagging each row with a `SRC_` tracking column, and selects the columns
 #'   needed for the domain. Rendered once per program, after `mighty_read_data`.
+#'   `mighty.metadata::populate_sparse()` sets `origin` and `method` for the
+#'   columns kept from the base domain(s).
 #' @type internal
 #' @origin Predecessor
 #' @method Not applicable
