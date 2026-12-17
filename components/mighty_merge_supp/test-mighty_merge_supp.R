@@ -419,14 +419,18 @@ test_that("12: tags for one subject-level source", {
   expect_equal(
     comp$depends,
     data.frame(
-      domain = c("adsl", rep("SUPPDM", 7)),
+      domain = c("adsl", rep("SUPPDM", 6)),
       column = c(
         "USUBJID",
-        "USUBJID", "RDOMAIN", "IDVAR", "IDVARVAL", "QNAM", "QVAL", "EFFICACY"
+        "USUBJID", "RDOMAIN", "IDVAR", "IDVARVAL", "QNAM", "QVAL"
       )
     )
   )
   expect_equal(comp$outputs, "EFFICACY")
+  # mighty.component does not parse @expects yet: check the rendered text
+  expect_true(
+    '#\' @expects any(SUPPDM, ) QNAM = "EFFICACY"' %in% comp$template
+  )
 })
 
 test_that("12: tags for two record-level sources", {
@@ -440,7 +444,7 @@ test_that("12: tags for two record-level sources", {
   )
 
   supp_columns <- c(
-    "USUBJID", "RDOMAIN", "IDVAR", "IDVARVAL", "QNAM", "QVAL", "CLSIG"
+    "USUBJID", "RDOMAIN", "IDVAR", "IDVARVAL", "QNAM", "QVAL"
   )
 
   expect_equal(comp$type, "column")
@@ -452,7 +456,7 @@ test_that("12: tags for two record-level sources", {
   expect_equal(
     comp$depends,
     data.frame(
-      domain = c(rep("advs", 4), rep("SUPPVS", 7), rep("SUPPXV", 7)),
+      domain = c(rep("advs", 4), rep("SUPPVS", 6), rep("SUPPXV", 6)),
       column = c(
         "USUBJID", "VSSPID", "VSSEQ", "SRCDOM",
         supp_columns,
@@ -461,6 +465,9 @@ test_that("12: tags for two record-level sources", {
     )
   )
   expect_equal(comp$outputs, "CLSIG")
+  expect_true(
+    '#\' @expects any(SUPPVS, SUPPXV, ) QNAM = "CLSIG"' %in% comp$template
+  )
 })
 
 test_that("no warnings or messages for input that meets the requirements", {
