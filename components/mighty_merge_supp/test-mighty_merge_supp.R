@@ -80,6 +80,8 @@ run_merge_supp <- function(
   comp$get(params$domain)
 }
 
+# Tests 1-9: SUPPAE into ADAE
+
 test_that("1: numeric IDVAR column matches IDVARVAL as a number", {
   result <- run_merge_supp(
     ae_params(),
@@ -343,31 +345,72 @@ test_that("9: domain with zero rows gets a character column", {
   )
 })
 
-advs <- data.frame(
-  USUBJID = "S1",
-  DOMAIN = c("VS", "VS", "XV", "XV"),
-  VSSPID = c("1", "2", "1", NA)
-)
-suppvs <- supp(
-  USUBJID = "S1",
-  RDOMAIN = "VS",
-  IDVAR = "VSSPID",
-  IDVARVAL = "1",
-  QNAM = "CLSIG",
-  QVAL = "Y"
-)
-suppxv <- supp(
-  USUBJID = "S1",
-  RDOMAIN = "XV",
-  IDVAR = "VSSPID",
-  IDVARVAL = "1",
-  QNAM = "CLSIG",
-  QVAL = "N"
-)
+# Tests 10-11: SUPPVS and SUPPXV into ADVS (base domains VS and XV)
 
-test_that("10a: two sources are matched by RDOMAIN", {
-  result <- run_merge_supp(
+test_that("10: two sources are matched by RDOMAIN, one source matches its own rows only", {
+  advs <- data.frame(
+    USUBJID = "S1",
+    DOMAIN = c("VS", "VS", "XV", "XV"),
+    VSSPID = c("1", "2", "1", NA)
+  )
+  suppvs <- supp(
+    USUBJID = "S1",
+    RDOMAIN = "VS",
+    IDVAR = "VSSPID",
+    IDVARVAL = "1",
+    QNAM = "CLSIG",
+    QVAL = "Y"
+  )
+  suppxv <- supp(
+    USUBJID = "S1",
+    RDOMAIN = "XV",
+    IDVAR = "VSSPID",
+    IDVARVAL = "1",
+    QNAM = "CLSIG",
+    QVAL = "N"
+  )
+
+  both <- run_merge_supp(
     vs_params(),
+    advs = advs,
+    suppvs = suppvs,
+    suppxv = suppxv
+  )
+  one <- run_merge_supp(
+    vs_params(source_domain = "suppvs"),
+    advs = advs,
+    suppvs = suppvs
+  )
+
+  expect_domain_equal(both, cbind(advs, CLSIG = c("Y", NA, "N", NA)))
+  expect_domain_equal(one, cbind(advs, CLSIG = c("Y", NA, NA, NA)))
+})
+
+test_that("11: domain_var can be a rename of DOMAIN", {
+  advs <- data.frame(
+    USUBJID = "S1",
+    SRCDOM = c("VS", "VS", "XV", "XV"),
+    VSSPID = c("1", "2", "1", NA)
+  )
+  suppvs <- supp(
+    USUBJID = "S1",
+    RDOMAIN = "VS",
+    IDVAR = "VSSPID",
+    IDVARVAL = "1",
+    QNAM = "CLSIG",
+    QVAL = "Y"
+  )
+  suppxv <- supp(
+    USUBJID = "S1",
+    RDOMAIN = "XV",
+    IDVAR = "VSSPID",
+    IDVARVAL = "1",
+    QNAM = "CLSIG",
+    QVAL = "N"
+  )
+
+  result <- run_merge_supp(
+    vs_params(domain_var = "SRCDOM"),
     advs = advs,
     suppvs = suppvs,
     suppxv = suppxv
@@ -376,28 +419,7 @@ test_that("10a: two sources are matched by RDOMAIN", {
   expect_domain_equal(result, cbind(advs, CLSIG = c("Y", NA, "N", NA)))
 })
 
-test_that("10b: one source in a stacked domain matches its own rows only", {
-  result <- run_merge_supp(
-    vs_params(source_domain = "suppvs"),
-    advs = advs,
-    suppvs = suppvs
-  )
-
-  expect_domain_equal(result, cbind(advs, CLSIG = c("Y", NA, NA, NA)))
-})
-
-test_that("11: domain_var can be a rename of DOMAIN", {
-  advs_srcdom <- stats::setNames(advs, c("USUBJID", "SRCDOM", "VSSPID"))
-
-  result <- run_merge_supp(
-    vs_params(domain_var = "SRCDOM"),
-    advs = advs_srcdom,
-    suppvs = suppvs,
-    suppxv = suppxv
-  )
-
-  expect_domain_equal(result, cbind(advs_srcdom, CLSIG = c("Y", NA, "N", NA)))
-})
+# Test 12: tags
 
 test_that("12: tags for one subject-level source", {
   comp <- mighty.component::get_rendered_component(
@@ -470,7 +492,30 @@ test_that("12: tags for two record-level sources", {
   )
 })
 
+# Framework rules and requires clauses
+
 test_that("no warnings or messages for input that meets the requirements", {
+  advs <- data.frame(
+    USUBJID = "S1",
+    DOMAIN = c("VS", "VS", "XV", "XV"),
+    VSSPID = c("1", "2", "1", NA)
+  )
+  suppvs <- supp(
+    USUBJID = "S1",
+    RDOMAIN = "VS",
+    IDVAR = "VSSPID",
+    IDVARVAL = "1",
+    QNAM = "CLSIG",
+    QVAL = "Y"
+  )
+  suppxv <- supp(
+    USUBJID = "S1",
+    RDOMAIN = "XV",
+    IDVAR = "VSSPID",
+    IDVARVAL = "1",
+    QNAM = "CLSIG",
+    QVAL = "N"
+  )
   comp <- mighty.component::get_rendered_component(
     component = "mighty_merge_supp.mustache",
     params = vs_params()
