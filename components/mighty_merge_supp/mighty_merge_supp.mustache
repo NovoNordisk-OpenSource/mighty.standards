@@ -1,0 +1,77 @@
+#' @title Join a supplemental qualifier
+#' @description **Internal mighty component.** Adds a supplemental qualifier
+#'   from one or more SUPP-- data sets to the current domain with
+#'   `admiral::derive_vars_merged()`. Subject-level records (blank `IDVAR`)
+#'   join on `USUBJID`; record-level records also join on `RDOMAIN` and the
+#'   column that `IDVAR` names. Rows without a matching SUPP-- record get `NA`.
+#'   Used when the specification takes the column from a SUPP-- data set, for
+#'   example in ADSL: `id: EFFICACY`, `method: SUPPDM.EFFICACY.QVAL`.
+#'   Specifications do not refer to this component: it is selected from
+#'   `method` by `mighty.metadata::populate_sparse()`, which sets its parameters.
+#' @type column
+#' @origin Predecessor
+#' @method {{#source_domain}}{{{.}}}.{{{source_column}}} where QNAM="{{{filter.QNAM}}}" {{/source_domain}}
+#' @param domain Character string. Name of the current domain being created; the left-hand side of the join, whose rows and their order are kept (e.g. `"ADVS"`). The join stops with an error when a row in `domain` matches more than one SUPP-- record.
+#' @param column Character string. Name of the new column in `domain` (e.g. `"CLSIG"`).
+#' @param source_domain Character vector. Names of one or more SUPP-- data sets (e.g. `c("SUPPVS", "SUPPXV")` or `"SUPPDM"`). Their records are combined with `dplyr::bind_rows()` before the join; all use the same `source_column` and `filter`.
+#' @param source_column Character string. Name of the column to take from the SUPP-- data sets, normally `"QVAL"`.
+#' @param filter Named list. The `QNAM` value of the qualifier (e.g. `list(QNAM = "CLSIG")`).
+#' @param domain_var Character string or `NULL`. Column of `domain` with the
+#'   domain code of each row, compared with `RDOMAIN`: `"DOMAIN"` when it is in
+#'   the specification, else the column that renames it (e.g. `"SRCDOM"`).
+#'   Given together with `idvar`; `NULL` when all records are subject level.
+#'   Don't use `""`.
+#' @param idvar Character vector or `NULL`. Columns of `domain` that `IDVAR`
+#'   may name (e.g. `c("AESEQ", "AESPID")`): the `idvar` of the SUPP-- data
+#'   sets' entries in `external_data` in `_mighty.yml`. The join column is the
+#'   one `IDVAR` names in the data. `NULL` when all records are subject level.
+#'   Don't use `""`.
+#' @depends {{{domain}}} USUBJID
+{{#idvar}}
+#' @depends {{{domain}}} {{{.}}}
+{{/idvar}}
+{{#domain_var}}
+#' @depends {{{domain}}} {{{.}}}
+{{/domain_var}}
+{{#source_domain}}
+#' @depends {{{.}}} USUBJID
+#' @depends {{{.}}} RDOMAIN
+#' @depends {{{.}}} IDVAR
+#' @depends {{{.}}} IDVARVAL
+#' @depends {{{.}}} QNAM
+#' @depends {{{.}}} {{{source_column}}}
+{{/source_domain}}
+#' @expects any({{{source_domain}}}) QNAM = "{{{filter.QNAM}}}"
+#' @outputs {{{column}}}
+#' @code
+# Combine the SUPP-- data sets, and keep the records of the one qualifier
+supp <- dplyr::bind_rows({{{source_domain}}}) |>
+  admiral::convert_blanks_to_na() |>
+  dplyr::filter(QNAM == "{{{filter.QNAM}}}")
+{{#domain_var}}
+# IDVAR names the column of {{{domain}}} that IDVARVAL refers to; one IDVAR per QNAM is assumed.
+# idvar is empty when no records have this QNAM
+idvar <- unique(supp$IDVAR[!is.na(supp$IDVAR)])
+# IDVARVAL is text; give it the type of the IDVAR column of {{{domain}}} (USUBJID when there are no records)
+supp$IDVARVAL <- as.vector(supp$IDVARVAL, mode({{{domain}}}[[c(idvar, "USUBJID")[1]]]))
+{{{domain}}} <- admiral::derive_vars_merged(
+  {{{domain}}},
+  dataset_add = supp,
+  # The IDVAR column is matched with IDVARVAL; set_names() gives nothing when idvar is empty
+  by_vars = c(
+    admiral::exprs(USUBJID, {{{domain_var}}} = RDOMAIN),
+    rlang::set_names(rlang::syms(rep("IDVARVAL", length(idvar))), idvar)
+  ),
+  new_vars = admiral::exprs({{{column}}} = {{{source_column}}}),
+  # A missing IDVARVAL must not match a missing value in the IDVAR column
+  filter_add = !is.na(IDVARVAL)
+)
+{{/domain_var}}
+{{^domain_var}}
+{{{domain}}} <- admiral::derive_vars_merged(
+  {{{domain}}},
+  dataset_add = supp,
+  by_vars = admiral::exprs(USUBJID),
+  new_vars = admiral::exprs({{{column}}} = {{{source_column}}})
+)
+{{/domain_var}}
