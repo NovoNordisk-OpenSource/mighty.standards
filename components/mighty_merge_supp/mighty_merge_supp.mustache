@@ -49,9 +49,10 @@ supp <- dplyr::bind_rows({{{source_domain}}}) |>
   admiral::convert_blanks_to_na() |>
   dplyr::filter(QNAM == "{{{filter.QNAM}}}")
 {{#domain_var}}
-# IDVAR names the column of {{{domain}}} that IDVARVAL refers to; idvar is empty when there are no record-level records
+# IDVAR names the column of {{{domain}}} that IDVARVAL refers to; one IDVAR per QNAM is assumed.
+# idvar is empty when no records have this QNAM
 idvar <- unique(supp$IDVAR[!is.na(supp$IDVAR)])
-# IDVARVAL is text; give it the type of the IDVAR column (USUBJID when idvar is empty)
+# IDVARVAL is text; give it the type of the IDVAR column of {{{domain}}} (USUBJID when there are no records)
 supp$IDVARVAL <- as.vector(supp$IDVARVAL, mode({{{domain}}}[[c(idvar, "USUBJID")[1]]]))
 {{{domain}}} <- admiral::derive_vars_merged(
   {{{domain}}},
