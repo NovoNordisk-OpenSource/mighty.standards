@@ -492,6 +492,23 @@ test_that("12: tags for two record-level sources", {
   )
 })
 
+# whisker renders a vector in `{{{x}}}` as comma separated text. This is not
+# documented, so check it: the code and the @expects line rely on it.
+test_that("12: a list of source data sets renders without trailing separator", {
+  code <- function(source_domain) {
+    mighty.component::get_rendered_component(
+      component = "mighty_merge_supp.mustache",
+      params = vs_params(source_domain = source_domain)
+    )$template
+  }
+
+  expect_true("supp <- dplyr::bind_rows(SUPPVS) |>" %in% code("SUPPVS"))
+  expect_true(
+    "supp <- dplyr::bind_rows(SUPPVS,SUPPXV) |>" %in%
+      code(c("SUPPVS", "SUPPXV"))
+  )
+})
+
 # Framework rules and requires clauses
 
 test_that("no warnings or messages for input that meets the requirements", {
