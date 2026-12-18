@@ -32,10 +32,10 @@
 #' @depends {{{.}}} QNAM
 #' @depends {{{.}}} {{{source_column}}}
 {{/source_domain}}
-#' @expects any({{#source_domain}}{{{.}}}, {{/source_domain}}) QNAM = "{{{filter.QNAM}}}"
+#' @expects any({{{source_domain}}}) QNAM = "{{{filter.QNAM}}}"
 #' @outputs {{{column}}}
 #' @code
-supp <- dplyr::bind_rows({{#source_domain}}{{{.}}}, {{/source_domain}}NULL) |>
+supp <- dplyr::bind_rows({{{source_domain}}}) |>
   admiral::convert_blanks_to_na() |>
   dplyr::filter(QNAM == "{{{filter.QNAM}}}")
 idvar <- unique(supp$IDVAR)

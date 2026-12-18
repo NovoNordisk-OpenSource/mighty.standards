@@ -451,7 +451,7 @@ test_that("12: tags for one subject-level source", {
   expect_equal(comp$outputs, "EFFICACY")
   # mighty.component does not parse @expects yet: check the rendered text
   expect_true(
-    '#\' @expects any(SUPPDM, ) QNAM = "EFFICACY"' %in% comp$template
+    '#\' @expects any(SUPPDM) QNAM = "EFFICACY"' %in% comp$template
   )
 })
 
@@ -488,7 +488,7 @@ test_that("12: tags for two record-level sources", {
   )
   expect_equal(comp$outputs, "CLSIG")
   expect_true(
-    '#\' @expects any(SUPPVS, SUPPXV, ) QNAM = "CLSIG"' %in% comp$template
+    '#\' @expects any(SUPPVS,SUPPXV) QNAM = "CLSIG"' %in% comp$template
   )
 })
 
