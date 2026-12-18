@@ -35,20 +35,33 @@
 #' @expects any({{{source_domain}}}) QNAM = "{{{filter.QNAM}}}"
 #' @outputs {{{column}}}
 #' @code
+# Combine the SUPP-- data sets, and keep the records of the one qualifier
 supp <- dplyr::bind_rows({{{source_domain}}}) |>
   admiral::convert_blanks_to_na() |>
   dplyr::filter(QNAM == "{{{filter.QNAM}}}")
-idvar <- unique(supp$IDVAR)
-idvar <- idvar[!is.na(idvar)]
+{{#domain_var}}
+# IDVAR names the column of {{{domain}}} that IDVARVAL refers to; idvar is empty when there are no record-level records
+idvar <- unique(supp$IDVAR[!is.na(supp$IDVAR)])
+# IDVARVAL is text; give it the type of the IDVAR column (USUBJID when idvar is empty)
 supp$IDVARVAL <- as.vector(supp$IDVARVAL, mode({{{domain}}}[[c(idvar, "USUBJID")[1]]]))
 {{{domain}}} <- admiral::derive_vars_merged(
   {{{domain}}},
   dataset_add = supp,
+  # The IDVAR column is matched with IDVARVAL; set_names() gives nothing when idvar is empty
   by_vars = c(
-    admiral::exprs(USUBJID),
-    rlang::set_names(rlang::syms(rep("RDOMAIN", length(idvar))), rep("{{{domain_var}}}", length(idvar))),
+    admiral::exprs(USUBJID, {{{domain_var}}} = RDOMAIN),
     rlang::set_names(rlang::syms(rep("IDVARVAL", length(idvar))), idvar)
   ),
   new_vars = admiral::exprs({{{column}}} = {{{source_column}}}),
-  filter_add = !is.na(IDVARVAL) | !!(length(idvar) == 0)
+  # A missing IDVARVAL must not match a missing value in the IDVAR column
+  filter_add = !is.na(IDVARVAL)
 )
+{{/domain_var}}
+{{^domain_var}}
+{{{domain}}} <- admiral::derive_vars_merged(
+  {{{domain}}},
+  dataset_add = supp,
+  by_vars = admiral::exprs(USUBJID),
+  new_vars = admiral::exprs({{{column}}} = {{{source_column}}})
+)
+{{/domain_var}}
