@@ -1,12 +1,13 @@
 #' @title Join a supplemental qualifier
-#' @description Internal mighty component. Adds a supplemental qualifier from
-#'   one or more SUPP-- data sets to the current domain with
-#'   `admiral::derive_vars_merged()`. Rows without a matching SUPP-- record
-#'   get `NA`. Used when the specification takes the column from a SUPP--
-#'   data set, for example in ADSL: `id: EFFICACY`,
-#'   `method: SUPPDM.EFFICACY.QVAL`. Specifications do not refer to this
-#'   component: `populate_sparse()` in {mighty.metadata} selects it from
-#'   `method` and sets its parameters.
+#' @description **Internal mighty component.** Adds a supplemental qualifier
+#'   from one or more SUPP-- data sets to the current domain with
+#'   `admiral::derive_vars_merged()`. Subject-level records (blank `IDVAR`)
+#'   join on `USUBJID`; record-level records also join on `RDOMAIN` and the
+#'   column that `IDVAR` names. Rows without a matching SUPP-- record get `NA`.
+#'   Used when the specification takes the column from a SUPP-- data set, for
+#'   example in ADSL: `id: EFFICACY`, `method: SUPPDM.EFFICACY.QVAL`.
+#'   Specifications do not refer to this component: it is selected from
+#'   `method` by `mighty.metadata::populate_sparse()`, which sets its parameters.
 #' @type column
 #' @origin Predecessor
 #' @method {{#source_domain}}{{{.}}}.{{{source_column}}} where QNAM="{{{filter.QNAM}}}" {{/source_domain}}
@@ -15,8 +16,16 @@
 #' @param source_domain Character vector. Names of one or more SUPP-- data sets (e.g. `c("SUPPVS", "SUPPXV")` or `"SUPPDM"`). Their records are combined with `dplyr::bind_rows()` before the join; all use the same `source_column` and `filter`.
 #' @param source_column Character string. Name of the column to take from the SUPP-- data sets, normally `"QVAL"`.
 #' @param filter Named list. The `QNAM` value of the qualifier (e.g. `list(QNAM = "CLSIG")`).
-#' @param domain_var Character string or `NULL`. Column of `domain` with the domain code of each row (`"DOMAIN"`, or a rename of it such as `"SRCDOM"`), compared with `RDOMAIN`. Given together with `idvar`; `NULL` when all records are subject level. Don't use `""`.
-#' @param idvar Character vector or `NULL`. Columns of `domain` that `IDVAR` may name (e.g. `c("AESEQ", "AESPID")`). `NULL` when all records are subject level. Don't use `""`.
+#' @param domain_var Character string or `NULL`. Column of `domain` with the
+#'   domain code of each row, compared with `RDOMAIN`: `"DOMAIN"` when it is in
+#'   the specification, else the column that renames it (e.g. `"SRCDOM"`).
+#'   Given together with `idvar`; `NULL` when all records are subject level.
+#'   Don't use `""`.
+#' @param idvar Character vector or `NULL`. Columns of `domain` that `IDVAR`
+#'   may name (e.g. `c("AESEQ", "AESPID")`): the `idvar` of the SUPP-- data
+#'   sets' entries in `external_data` in `_mighty.yml`. The join column is the
+#'   one `IDVAR` names in the data. `NULL` when all records are subject level.
+#'   Don't use `""`.
 #' @depends {{{domain}}} USUBJID
 {{#idvar}}
 #' @depends {{{domain}}} {{{.}}}
