@@ -1,3 +1,18 @@
+# mighty.standards (development version)
+
+* `mighty_col_echo`, `mighty_col_rename` and `mighty_col_mutate` (breaking
+  change) (#74):
+  * take the parameters that mighty.metadata writes to `component.with`
+    (NovoNordisk-OpenSource/mighty.metadata#115): `domain`, `column` and
+    `source_column`, and for `mighty_col_echo` also `source_domain` and `by`.
+    The old parameters (`rename_var`, `source_var`, `join_dataset`,
+    `select_expr`, `by_vars`, `needs_rename`, `output_var`, `var_to_add`) are
+    removed.
+  * are `@type column` with `@depends` and `@outputs`, instead of
+    `@type internal`.
+  * need a {mighty} that renders them from `component.with`
+    (NovoNordisk-OpenSource/mighty#103).
+
 # mighty.standards 0.1.0
 
 * Initial release (#13).
