@@ -2,8 +2,10 @@
 #' @description Combines one or more source datasets by row binding, optionally
 #'   tagging each row with a `SRC_` tracking column, and selects the columns
 #'   needed for the domain. Rendered once per program, after `mighty_read_data`.
+#'   `mighty.metadata::populate_sparse()` sets `origin` and `method` for the
+#'   columns kept from the base domain(s).
 #' @type internal
-#' @origin Not Available
+#' @origin Predecessor
 #' @method Not applicable
 #' @param domain Character string. Name of the ADaM domain being initialised (e.g. `"ADSL"`, `"ADLB"`).
 #' @param keep_vars Character vector. Column names to select after row binding.

@@ -86,3 +86,13 @@ test_that("tags: column type, depends on source column, outputs column", {
   expect_equal(comp$depends, data.frame(domain = "adlb", column = "LBSEQ"))
   expect_equal(comp$outputs, "SRCSEQ")
 })
+
+test_that("tags: origin is Predecessor, method names the renamed column", {
+  comp <- mighty.component::get_test_component(
+    component = "mighty_col_rename.mustache",
+    params = list(domain = "adlb", column = "SRCSEQ", source_column = "LBSEQ"),
+    check_coverage = FALSE
+  )
+  expect_equal(comp$origin, "Predecessor")
+  expect_equal(comp$method, "Renamed from LBSEQ in the base domain")
+})
