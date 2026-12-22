@@ -15,6 +15,7 @@
 #' @param column Character string. Name of the new column in `domain` (e.g. `"CLSIG"`).
 #' @param source_domain Character vector. Names of one or more SUPP-- data sets (e.g. `c("SUPPVS", "SUPPXV")` or `"SUPPDM"`). Their records are combined with `dplyr::bind_rows()` before the join; all use the same `source_column` and `filter`.
 #' @param source_column Character string. Name of the column to take from the SUPP-- data sets, normally `"QVAL"`.
+#' @param type Character string. Type to convert `source_column` to: `"character"`, `"integer"`, `"double"` or `"logical"`. Uses R's `as.vector()` coercion; non-coercible values become missing, sometimes with a warning. Conversion must be lossless.
 #' @param filter Named list. The `QNAM` value of the qualifier (e.g. `list(QNAM = "CLSIG")`).
 #' @param domain_var Character string or `NULL`. Column of `domain` with the
 #'   domain code of each row, compared with `RDOMAIN`: `"DOMAIN"` when it is in
@@ -62,7 +63,7 @@ supp$IDVARVAL <- as.vector(supp$IDVARVAL, mode({{{domain}}}[[c(idvar, "USUBJID")
     admiral::exprs(USUBJID, {{{domain_var}}} = RDOMAIN),
     rlang::set_names(rlang::syms(rep("IDVARVAL", length(idvar))), idvar)
   ),
-  new_vars = admiral::exprs({{{column}}} = {{{source_column}}}),
+  new_vars = admiral::exprs({{{column}}} = as.vector({{{source_column}}}, "{{{type}}}")),
   # A missing IDVARVAL must not match a missing value in the IDVAR column
   filter_add = !is.na(IDVARVAL)
 )
@@ -72,6 +73,6 @@ supp$IDVARVAL <- as.vector(supp$IDVARVAL, mode({{{domain}}}[[c(idvar, "USUBJID")
   {{{domain}}},
   dataset_add = supp,
   by_vars = admiral::exprs(USUBJID),
-  new_vars = admiral::exprs({{{column}}} = {{{source_column}}})
+  new_vars = admiral::exprs({{{column}}} = as.vector({{{source_column}}}, "{{{type}}}"))
 )
 {{/domain_var}}

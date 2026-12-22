@@ -19,6 +19,8 @@
 * New component `mighty_merge_supp` (#76):
   * joins a supplemental qualifier from one or more SUPP-- data sets into the
     current domain, for `method: SUPPDM.EFFICACY.QVAL` in the specification.
+  * converts the source column to a required `type` (`character`, `integer`,
+    `double` or `logical`); the conversion must be lossless.
   * has `@origin Predecessor` and a `@method` such as
     `SUPPDM.QVAL where QNAM="EFFICACY"`.
   * needs a {mighty} that renders it from `component.with`
