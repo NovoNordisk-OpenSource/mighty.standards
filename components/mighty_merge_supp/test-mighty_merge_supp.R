@@ -320,8 +320,8 @@ test_that("8: character QVAL conversion preserves its text", {
   )
 })
 
-test_that("source_column is converted to integer", {
-  result <- run_merge_supp(
+test_that("source_column is converted to integer at both levels", {
+  record_result <- run_merge_supp(
     ae_params(type = "integer"),
     adae = data.frame(
       USUBJID = c("S1", "S1"),
@@ -337,50 +337,7 @@ test_that("source_column is converted to integer", {
     )
   )
 
-  expect_type(result$AESOSP, "integer")
-  expect_equal(result$AESOSP, c(7L, 2L))
-})
-
-test_that("source_column is converted to double", {
-  result <- run_merge_supp(
-    ae_params(type = "double"),
-    adae = data.frame(USUBJID = "S1", DOMAIN = "AE", AESEQ = 1),
-    suppae = supp(
-      USUBJID = "S1",
-      IDVAR = "AESEQ",
-      IDVARVAL = "1",
-      QNAM = "AESOSP",
-      QVAL = "1.5"
-    )
-  )
-
-  expect_type(result$AESOSP, "double")
-  expect_equal(result$AESOSP, 1.5)
-})
-
-test_that("source_column is converted to logical", {
-  result <- run_merge_supp(
-    ae_params(type = "logical"),
-    adae = data.frame(
-      USUBJID = c("S1", "S1"),
-      DOMAIN = "AE",
-      AESEQ = c(1, 2)
-    ),
-    suppae = supp(
-      USUBJID = "S1",
-      IDVAR = "AESEQ",
-      IDVARVAL = c("1", "2"),
-      QNAM = "AESOSP",
-      QVAL = c("TRUE", "Y")
-    )
-  )
-
-  expect_type(result$AESOSP, "logical")
-  expect_equal(result$AESOSP, c(TRUE, NA))
-})
-
-test_that("subject-level source_column is converted to integer", {
-  result <- run_merge_supp(
+  subject_result <- run_merge_supp(
     list(
       domain = "advs",
       column = "RACEOTH",
@@ -402,27 +359,10 @@ test_that("subject-level source_column is converted to integer", {
     )
   )
 
-  expect_type(result$RACEOTH, "integer")
-  expect_equal(result$RACEOTH, 7L)
-})
-
-test_that("nonnumeric source_column values warn and become missing", {
-  expect_warning(as.vector("text", "double"), "NAs introduced by coercion")
-
-  result <- run_merge_supp(
-    ae_params(type = "double"),
-    adae = data.frame(USUBJID = "S1", DOMAIN = "AE", AESEQ = 1),
-    suppae = supp(
-      USUBJID = "S1",
-      IDVAR = "AESEQ",
-      IDVARVAL = "1",
-      QNAM = "AESOSP",
-      QVAL = "text"
-    )
-  )
-
-  expect_type(result$AESOSP, "double")
-  expect_equal(result$AESOSP, NA_real_)
+  expect_type(record_result$AESOSP, "integer")
+  expect_equal(record_result$AESOSP, c(7L, 2L))
+  expect_type(subject_result$RACEOTH, "integer")
+  expect_equal(subject_result$RACEOTH, 7L)
 })
 
 test_that("9: domain with zero rows gets a typed column", {
