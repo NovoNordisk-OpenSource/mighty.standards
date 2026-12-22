@@ -15,6 +15,7 @@ ae_params <- function(...) {
     column = "AESOSP",
     source_domain = "suppae",
     source_column = "QVAL",
+    type = "character",
     filter = list(QNAM = "AESOSP"),
     domain_var = "DOMAIN",
     idvar = "AESEQ"
@@ -29,6 +30,7 @@ vs_params <- function(...) {
     column = "CLSIG",
     source_domain = c("suppvs", "suppxv"),
     source_column = "QVAL",
+    type = "character",
     filter = list(QNAM = "CLSIG"),
     domain_var = "DOMAIN",
     idvar = "VSSPID"
@@ -145,6 +147,7 @@ test_that("3: subject-level records join on USUBJID only", {
       column = "RACEOTH",
       source_domain = "suppdm",
       source_column = "QVAL",
+      type = "character",
       filter = list(QNAM = "RACEOTH"),
       domain_var = NULL,
       idvar = NULL
@@ -233,9 +236,9 @@ test_that("5: missing value in the join column gets no value", {
   )
 })
 
-test_that("6: source_domain with zero rows gives a missing character column", {
+test_that("6: source_domain with zero rows gives a missing typed column", {
   result <- run_merge_supp(
-    ae_params(),
+    ae_params(type = "integer"),
     adae = data.frame(
       USUBJID = "S1",
       DOMAIN = "AE",
@@ -256,7 +259,7 @@ test_that("6: source_domain with zero rows gives a missing character column", {
       USUBJID = "S1",
       DOMAIN = "AE",
       AESEQ = 1,
-      AESOSP = NA_character_
+      AESOSP = NA_integer_
     )
   )
 })
@@ -289,7 +292,7 @@ test_that("7: QNAM is matched as text and other QNAM values are ignored", {
   )
 })
 
-test_that("8: QVAL is copied without change", {
+test_that("8: character QVAL conversion preserves its text", {
   result <- run_merge_supp(
     ae_params(),
     adae = data.frame(
@@ -317,9 +320,54 @@ test_that("8: QVAL is copied without change", {
   )
 })
 
-test_that("9: domain with zero rows gets a character column", {
+test_that("source_column is converted to integer at both levels", {
+  record_result <- run_merge_supp(
+    ae_params(type = "integer"),
+    adae = data.frame(
+      USUBJID = c("S1", "S1"),
+      DOMAIN = "AE",
+      AESEQ = c(1, 2)
+    ),
+    suppae = supp(
+      USUBJID = "S1",
+      IDVAR = "AESEQ",
+      IDVARVAL = c("1", "2"),
+      QNAM = "AESOSP",
+      QVAL = c("007", "02")
+    )
+  )
+
+  subject_result <- run_merge_supp(
+    list(
+      domain = "advs",
+      column = "RACEOTH",
+      source_domain = "suppdm",
+      source_column = "QVAL",
+      type = "integer",
+      filter = list(QNAM = "RACEOTH"),
+      domain_var = NULL,
+      idvar = NULL
+    ),
+    advs = data.frame(USUBJID = "S1"),
+    suppdm = supp(
+      USUBJID = "S1",
+      RDOMAIN = "DM",
+      IDVAR = "",
+      IDVARVAL = "",
+      QNAM = "RACEOTH",
+      QVAL = "007"
+    )
+  )
+
+  expect_type(record_result$AESOSP, "integer")
+  expect_equal(record_result$AESOSP, c(7L, 2L))
+  expect_type(subject_result$RACEOTH, "integer")
+  expect_equal(subject_result$RACEOTH, 7L)
+})
+
+test_that("9: domain with zero rows gets a typed column", {
   result <- run_merge_supp(
-    ae_params(),
+    ae_params(type = "integer"),
     adae = data.frame(
       USUBJID = character(),
       DOMAIN = character(),
@@ -340,7 +388,7 @@ test_that("9: domain with zero rows gets a character column", {
       USUBJID = character(),
       DOMAIN = character(),
       AESEQ = numeric(),
-      AESOSP = character()
+      AESOSP = integer()
     )
   )
 })
@@ -429,6 +477,7 @@ test_that("12: tags for one subject-level source", {
       column = "EFFICACY",
       source_domain = "SUPPDM",
       source_column = "QVAL",
+      type = "character",
       filter = list(QNAM = "EFFICACY"),
       domain_var = NULL,
       idvar = NULL
