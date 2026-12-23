@@ -74,12 +74,12 @@ test_that("tags: column type, no depends, outputs column", {
   expect_equal(comp$outputs, "NEWVAR")
 })
 
-test_that("tags: origin is Assigned, method is Empty POSIXct column", {
+test_that("tags: origin is Assigned, method is Empty datetime column", {
   comp <- mighty.component::get_test_component(
     component = "empty_datetime.mustache",
     params = list(domain = "adsl", column = "NEWVAR"),
     check_coverage = FALSE
   )
   expect_equal(comp$origin, "Assigned")
-  expect_equal(comp$method, "Empty POSIXct column")
+  expect_equal(comp$method, "Empty datetime column")
 })
