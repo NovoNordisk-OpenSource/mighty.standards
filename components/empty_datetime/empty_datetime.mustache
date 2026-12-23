@@ -1,0 +1,15 @@
+#' @title Initialise empty datetime column
+#' @description Creates a new `POSIXct` column on the domain with all values
+#'   missing (`as.POSIXct(NA)`), with no time zone specified. Use as a
+#'   placeholder for a column that must exist in the output but has no derived
+#'   content yet, or as a base that later components overwrite. The column must
+#'   not already exist in the domain.
+#' @type column
+#' @origin Assigned
+#' @method Empty datetime column
+#' @param domain Character string. Name of the domain to add the column to (e.g. `"ADSL"`).
+#' @param column Character string. Name of the datetime column to create (e.g. `"ADTM"`).
+#' @outputs {{{column}}}
+#' @code
+{{{domain}}} <- {{{domain}}} |>
+  dplyr::mutate({{{column}}} = as.POSIXct(NA))
