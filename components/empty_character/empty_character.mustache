@@ -1,0 +1,14 @@
+#' @title Initialise empty character column
+#' @description Creates a new character column on the domain with all values
+#'   set to `NA_character_`. Use as a placeholder for a column that must exist
+#'   in the output but has no derived content yet, or as a base that later
+#'   components overwrite. The column must not already exist in the domain.
+#' @type column
+#' @origin Assigned
+#' @method Empty character column
+#' @param domain Character string. Name of the domain to add the column to (e.g. `"ADSL"`).
+#' @param column Character string. Name of the character column to create (e.g. `"TRT01P"`).
+#' @outputs {{{column}}}
+#' @code
+{{{domain}}} <- {{{domain}}} |>
+  dplyr::mutate({{{column}}} = NA_character_)

@@ -1,5 +1,7 @@
 # mighty.standards (development version)
 
+* New components that add an all-missing column of a given type (#89):
+  * `empty_character`: character column (#92).
 * `mighty_col_echo`, `mighty_col_rename` and `mighty_col_mutate` (breaking
   change) (#74):
   * take the parameters that mighty.metadata writes to `component.with`
