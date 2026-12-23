@@ -1,0 +1,14 @@
+#' @title Initialise empty Date column
+#' @description Creates a new `Date` column on the domain with all values
+#'   missing (`as.Date(NA)`). Use as a placeholder for a column that must exist
+#'   in the output but has no derived content yet, or as a base that later
+#'   components overwrite. The column must not already exist in the domain.
+#' @type column
+#' @origin Assigned
+#' @method Empty Date column
+#' @param domain Character string. Name of the domain to add the column to (e.g. `"ADSL"`).
+#' @param column Character string. Name of the Date column to create (e.g. `"ADT"`).
+#' @outputs {{{column}}}
+#' @code
+{{{domain}}} <- {{{domain}}} |>
+  dplyr::mutate({{{column}}} = as.Date(NA))
