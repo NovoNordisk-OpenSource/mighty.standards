@@ -1,0 +1,14 @@
+#' @title Initialise empty double column
+#' @description Creates a new double column on the domain with all values
+#'   set to `NA_real_`. Use as a placeholder for a column that must exist
+#'   in the output but has no derived content yet, or as a base that later
+#'   components overwrite. The column must not already exist in the domain.
+#' @type column
+#' @origin Assigned
+#' @method Empty double column
+#' @param domain Character string. Name of the domain to add the column to (e.g. `"ADSL"`).
+#' @param column Character string. Name of the double column to create (e.g. `"AVAL"`).
+#' @outputs {{{column}}}
+#' @code
+{{{domain}}} <- {{{domain}}} |>
+  dplyr::mutate({{{column}}} = NA_real_)
